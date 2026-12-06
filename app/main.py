@@ -7,10 +7,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 import logging
 
 from app.core.config import settings
-from app.core.database import connect_to_mongo, close_mongo_connection
+from app.core.database import connect_to_mongo, close_mongo_connection, get_database
 from app.scripts.init_db import seed_estados_usuario
 from app.features.auth.router import router as auth_router
 from app.features.progreso.router import router as progreso_router
+from app.features.shooter_turn.actions import seed_actions
+from app.features.shooter_turn.router import router as shooter_turn_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -24,6 +26,7 @@ async def lifespan(app: FastAPI):
     logger.info("Iniciando aplicación Mayores Actualizaciones (FastAPI)...")
     await connect_to_mongo()
     await seed_estados_usuario()
+    await seed_actions(get_database())
     logger.info(f"Servidor listo en el puerto {settings.PORT}.")
     yield
     # Shutdown: Cerrar conexiones limpiamente
@@ -90,6 +93,7 @@ async def global_fail_closed_exception_handler(request: Request, exc: Exception)
 # Inclusión de routers de la plataforma (Auth de Alumnos y Progreso de Cursos)
 app.include_router(auth_router)
 app.include_router(progreso_router)
+app.include_router(shooter_turn_router)
 
 @app.get("/", tags=["Estado"])
 async def root():
