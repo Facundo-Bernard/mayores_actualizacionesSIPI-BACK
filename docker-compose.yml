@@ -13,7 +13,7 @@ services:
       - ./dist:/srv:ro                       # Archivos estáticos del Frontend compilado (Solo lectura)
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8082/health || exit 1"]
-      interval: 30s
+      interval: 60s
       timeout: 5s
       retries: 3
       start_period: 10s
@@ -49,7 +49,7 @@ services:
       - HOST=0.0.0.0
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8082/health')"]
-      interval: 20s
+      interval: 60s
       timeout: 5s
       retries: 3
       start_period: 15s
